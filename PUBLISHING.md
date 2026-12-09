@@ -65,13 +65,33 @@ npm publish --registry https://registry.npmjs.org/ --access public
 > Two-factor authentication or granular access token with bypass 2fa enabled is required to publish packages.
 > ```
 >
-> 开启方式：npmjs.com → 头像 → **Account settings** → **Two-factor authentication** → 选 **Authenticator app**，扫码后保存恢复码。发布时终端会提示输入 6 位 OTP，也可以：
+> **注意**：npm 网页版的 2FA 设置现在只提供 **Security key**（WebAuthn/Windows Hello），没有 Authenticator app 选项。但 CLI 里仍可开 TOTP，用这条命令：
+>
+> ```sh
+> npm profile enable-2fa auth-and-writes --registry https://registry.npmjs.org/
+> ```
+>
+> 流程：输入 npm 密码 → 终端打印二维码和一段 `Or enter code: <secret>` → 在验证器 App 里扫码或手动输入 secret → 输入生成的 6 位码 → **保存终端最后打印的恢复码**。
+>
+> 验证：
+>
+> ```sh
+> npm profile get --registry https://registry.npmjs.org/
+> ```
+>
+> 应显示 `two-factor auth  auth-and-writes`。之后发布时终端会提示输入 6 位 OTP：
 >
 > ```sh
 > npm publish --registry https://registry.npmjs.org/ --access public --otp=123456
 > ```
 >
-> 非交互环境（CI）才需要改用带 **bypass 2FA** 的 Granular Access Token，本地手动发布不需要。
+> **如果 `enable-2fa` 报错**：去网页用 Windows Hello 配置 Security key，然后创建 **Granular Access Token**（Access Tokens → Generate New Token → Read and write + 勾选 **Bypass two-factor authentication**），写入 `~/.npmrc` 后发布：
+>
+> ```sh
+> npm config set //registry.npmjs.org/:_authToken=<token> --location=user
+> ```
+>
+> 非交互环境（CI）只能用 bypass 2FA 的 token；注意 npm 计划 2027 年 1 月取消 token 直接发布。
 
 发布前检查包内容：
 
