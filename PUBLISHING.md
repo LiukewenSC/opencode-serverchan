@@ -54,9 +54,24 @@ npm view @liukewen/opencode-serverchan version
 返回 404 表示还没有发布。登录并发布：
 
 ```sh
-npm login
-npm publish --access public
+npm login --registry https://registry.npmjs.org/
+npm publish --registry https://registry.npmjs.org/ --access public
 ```
+
+> **必须开启 2FA**：npm 现在强制要求发布者账号开启双因素认证，否则会报
+>
+> ```
+> 403 Forbidden - PUT https://registry.npmjs.org/@liukewen%2fopencode-serverchan
+> Two-factor authentication or granular access token with bypass 2fa enabled is required to publish packages.
+> ```
+>
+> 开启方式：npmjs.com → 头像 → **Account settings** → **Two-factor authentication** → 选 **Authenticator app**，扫码后保存恢复码。发布时终端会提示输入 6 位 OTP，也可以：
+>
+> ```sh
+> npm publish --registry https://registry.npmjs.org/ --access public --otp=123456
+> ```
+>
+> 非交互环境（CI）才需要改用带 **bypass 2FA** 的 Granular Access Token，本地手动发布不需要。
 
 发布前检查包内容：
 
