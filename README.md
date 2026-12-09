@@ -1,6 +1,6 @@
 # opencode-serverchan
 
-npm: [`@liukewensc/opencode-serverchan`](https://www.npmjs.com/package/@liukewensc/opencode-serverchan)
+npm: [`@liukewen/opencode-serverchan`](https://www.npmjs.com/package/@liukewen/opencode-serverchan)
 
 把 OpenCode 的回合结束通知推到微信，通过 [Server酱](https://sct.ftqq.com) 发送。支持 **Server酱 Max（`scx-`）**、**Server酱³（`sctp`）** 和 **Server酱 Turbo（`SCT`）**，按 SendKey 前缀自动选择接口。
 
@@ -9,14 +9,14 @@ npm: [`@liukewensc/opencode-serverchan`](https://www.npmjs.com/package/@liukewen
 ## 安装
 
 ```sh
-opencode plugin add @liukewensc/opencode-serverchan
+opencode plugin add @liukewen/opencode-serverchan
 ```
 
 或者在全局 `~/.config/opencode/opencode.jsonc` 里：
 
 ```jsonc
 {
-  "plugins": ["@liukewensc/opencode-serverchan"]
+  "plugins": ["@liukewen/opencode-serverchan"]
 }
 ```
 

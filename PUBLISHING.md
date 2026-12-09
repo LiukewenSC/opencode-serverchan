@@ -1,8 +1,8 @@
-# 发布清单：@liukewensc/opencode-serverchan
+# 发布清单：@liukewen/opencode-serverchan
 
 目标：把 scoped 包发布到 npm，然后让 OpenDock 收录。
 
-> **npm scope 归谁所有**：`@liukewensc/...` 要求你登录的 npm 账号是 `liukewensc`，或者你拥有一个名为 `liukewensc` 的 npm 组织。否则 `npm publish` 会报 403。如果你的 npm 用户名不是这个，需要先注册/改名，或换一个你拥有的 scope，并同步修改 `package.json` 的 `name`。
+> **npm scope 归谁所有**：`@liukewen/...` 要求你登录的 npm 账号是 `liukewen`。否则 `npm publish` 会报 403。当前 npm 账号就是 `liukewen`，可以直接发布。
 
 ## 1. 仓库地址
 
@@ -37,10 +37,18 @@ git push -u origin main
 
 ## 3. 发布到 npm
 
+> **注意 registry**：这台机器的 npm 当前指向 `https://registry.npmmirror.com`（淘宝镜像），镜像只能下载、不能发布。登录和发布都要走官方源：
+>
+> ```sh
+> npm config set registry https://registry.npmjs.org/
+> ```
+>
+> 发布完如果想恢复加速，再 `npm config set registry https://registry.npmmirror.com`。注意 `npm login` 也必须先切到官方源，否则拿到的凭据只对镜像有效。
+
 先确认这个 scoped 包名还没有被发布：
 
 ```sh
-npm view @liukewensc/opencode-serverchan version
+npm view @liukewen/opencode-serverchan version
 ```
 
 返回 404 表示还没有发布。登录并发布：
@@ -67,7 +75,7 @@ npm run pack:check
 
 https://www.opendock.net/zh/submit
 
-填包名 `@liukewensc/opencode-serverchan` 或 npm 包页面链接即可，不需要注册。
+填包名 `@liukewen/opencode-serverchan` 或 npm 包页面链接即可，不需要注册。
 
 之后每个新版本：
 
@@ -84,7 +92,7 @@ OpenDock 会自动更新。
 
 ```powershell
 Rename-Item "$env:USERPROFILE\.config\opencode\plugins\serverchan" "serverchan.local-bak"
-opencode plugin add @liukewensc/opencode-serverchan
+opencode plugin add @liukewen/opencode-serverchan
 ```
 
 确认：
@@ -93,13 +101,13 @@ opencode plugin add @liukewensc/opencode-serverchan
 opencode plugin list
 ```
 
-看到 `@liukewensc/opencode-serverchan`，并且微信能收到测试消息后，就可以删掉 `serverchan.local-bak`。
+看到 `@liukewen/opencode-serverchan`，并且微信能收到测试消息后，就可以删掉 `serverchan.local-bak`。
 
 ## 6. 发布后自检
 
 ```sh
-npm view @liukewensc/opencode-serverchan
-opencode plugin add @liukewensc/opencode-serverchan
+npm view @liukewen/opencode-serverchan
+opencode plugin add @liukewen/opencode-serverchan
 ```
 
 再跑一轮 OpenCode，确认微信收到标题、请求和回复。配置文件仍然是：

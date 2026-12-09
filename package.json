@@ -1,5 +1,5 @@
 {
-  "name": "@liukewensc/opencode-serverchan",
+  "name": "@liukewen/opencode-serverchan",
   "version": "0.1.0",
   "description": "ServerChan (Server酱) notifications for OpenCode V2: push the session title, latest request, and final reply to WeChat when a turn finishes. Supports ServerChan Max (scx-), ServerChan³ (sctp), and Turbo (SCT).",
   "type": "module",
@@ -24,7 +24,7 @@
     "push"
   ],
   "license": "MIT",
-  "author": "liukewensc",
+  "author": "liukewen",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/LiukewenSC/opencode-serverchan.git"
