@@ -1,0 +1,6 @@
+node_modules/
+*.tgz
+.env
+serverchan.json
+.DS_Store
+coverage/

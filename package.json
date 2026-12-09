@@ -1,0 +1,46 @@
+{
+  "name": "@liukewensc/opencode-serverchan",
+  "version": "0.1.0",
+  "description": "ServerChan (Server酱) notifications for OpenCode V2: push the session title, latest request, and final reply to WeChat when a turn finishes. Supports ServerChan Max (scx-), ServerChan³ (sctp), and Turbo (SCT).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "serverchan",
+    "serverchan-max",
+    "serverchan3",
+    "serverchan-turbo",
+    "notification",
+    "notify",
+    "wechat",
+    "push"
+  ],
+  "license": "MIT",
+  "author": "liukewensc",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/liukewensc/opencode-serverchan.git"
+  },
+  "homepage": "https://github.com/liukewensc/opencode-serverchan#readme",
+  "bugs": {
+    "url": "https://github.com/liukewensc/opencode-serverchan/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node test/core.test.mjs",
+    "pack:check": "npm pack --dry-run"
+  }
+}

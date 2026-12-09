@@ -1,0 +1,107 @@
+# 发布清单：@liukewensc/opencode-serverchan
+
+目标：把 scoped 包发布到 npm，然后让 OpenDock 收录。
+
+> **npm scope 归谁所有**：`@liukewensc/...` 要求你登录的 npm 账号是 `liukewensc`，或者你拥有一个名为 `liukewensc` 的 npm 组织。否则 `npm publish` 会报 403。如果你的 npm 用户名不是这个，需要先注册/改名，或换一个你拥有的 scope，并同步修改 `package.json` 的 `name`。
+
+## 1. 仓库地址
+
+`package.json` 已经填好：
+
+```json
+"repository": {
+  "type": "git",
+  "url": "git+https://github.com/liukewensc/opencode-serverchan.git"
+},
+"homepage": "https://github.com/liukewensc/opencode-serverchan#readme",
+"bugs": {
+  "url": "https://github.com/liukewensc/opencode-serverchan/issues"
+}
+```
+
+确认 GitHub 上已经创建 public 仓库 `liukewensc/opencode-serverchan`。
+
+## 2. 创建仓库并推送
+
+```sh
+cd C:\Users\kewen\Documents\OpenCode\workspace\opencode-serverchan
+git init
+git add .
+git commit -m "Initial release"
+git branch -M main
+git remote add origin https://github.com/liukewensc/opencode-serverchan.git
+git push -u origin main
+```
+
+## 3. 发布到 npm
+
+先确认这个 scoped 包名还没有被发布：
+
+```sh
+npm view @liukewensc/opencode-serverchan version
+```
+
+返回 404 表示还没有发布。登录并发布：
+
+```sh
+npm login
+npm publish --access public
+```
+
+发布前检查包内容：
+
+```sh
+npm test
+npm run pack:check
+```
+
+`npm run pack:check` 应该只包含 `src/`、`README.md`、`LICENSE`、`package.json`，不能包含 `serverchan.json` 或任何 SendKey。
+
+## 4. 让 OpenDock 收录
+
+`package.json` 的 `keywords` 已经包含 `opencode-plugin`，发布后下一次每日同步会自动收录。
+
+想立刻提交：
+
+https://www.opendock.net/zh/submit
+
+填包名 `@liukewensc/opencode-serverchan` 或 npm 包页面链接即可，不需要注册。
+
+之后每个新版本：
+
+```sh
+npm version patch
+npm publish --access public
+```
+
+OpenDock 会自动更新。
+
+## 5. 用发布版替换本地插件
+
+现在是本地目录版本；发布后只保留一个，避免重复注册 hook：
+
+```powershell
+Rename-Item "$env:USERPROFILE\.config\opencode\plugins\serverchan" "serverchan.local-bak"
+opencode plugin add @liukewensc/opencode-serverchan
+```
+
+确认：
+
+```sh
+opencode plugin list
+```
+
+看到 `@liukewensc/opencode-serverchan`，并且微信能收到测试消息后，就可以删掉 `serverchan.local-bak`。
+
+## 6. 发布后自检
+
+```sh
+npm view @liukewensc/opencode-serverchan
+opencode plugin add @liukewensc/opencode-serverchan
+```
+
+再跑一轮 OpenCode，确认微信收到标题、请求和回复。配置文件仍然是：
+
+`C:\Users\kewen\.config\opencode\serverchan.json`
+
+不要把 SendKey 写进仓库或 npm 包。
