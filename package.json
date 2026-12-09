@@ -27,11 +27,11 @@
   "author": "liukewensc",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/liukewensc/opencode-serverchan.git"
+    "url": "git+https://github.com/LiukewenSC/opencode-serverchan.git"
   },
-  "homepage": "https://github.com/liukewensc/opencode-serverchan#readme",
+  "homepage": "https://github.com/LiukewenSC/opencode-serverchan#readme",
   "bugs": {
-    "url": "https://github.com/liukewensc/opencode-serverchan/issues"
+    "url": "https://github.com/LiukewenSC/opencode-serverchan/issues"
   },
   "publishConfig": {
     "access": "public"

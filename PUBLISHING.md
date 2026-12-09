@@ -11,25 +11,27 @@
 ```json
 "repository": {
   "type": "git",
-  "url": "git+https://github.com/liukewensc/opencode-serverchan.git"
+  "url": "git+https://github.com/LiukewenSC/opencode-serverchan.git"
 },
-"homepage": "https://github.com/liukewensc/opencode-serverchan#readme",
+"homepage": "https://github.com/LiukewenSC/opencode-serverchan#readme",
 "bugs": {
-  "url": "https://github.com/liukewensc/opencode-serverchan/issues"
+  "url": "https://github.com/LiukewenSC/opencode-serverchan/issues"
 }
 ```
 
-确认 GitHub 上已经创建 public 仓库 `liukewensc/opencode-serverchan`。
+确认 GitHub 上已经创建 public 仓库 `LiukewenSC/opencode-serverchan`。
 
 ## 2. 创建仓库并推送
 
+> GitHub 新仓库可能使用 SHA-256 对象格式，而 `git init` 默认仍是 SHA-1；两种格式不能互相 push，会报 `the receiving end does not support this repository's hash algorithm`。这个仓库按 SHA-256 初始化。以后新建仓库请先 clone 空仓库，或显式使用 `git init --object-format=sha256`。
+
 ```sh
 cd C:\Users\kewen\Documents\OpenCode\workspace\opencode-serverchan
-git init
+git init --object-format=sha256
 git add .
 git commit -m "Initial release"
 git branch -M main
-git remote add origin https://github.com/liukewensc/opencode-serverchan.git
+git remote add origin https://github.com/LiukewenSC/opencode-serverchan.git
 git push -u origin main
 ```
 
