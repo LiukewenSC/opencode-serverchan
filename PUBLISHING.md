@@ -58,40 +58,49 @@ npm login --registry https://registry.npmjs.org/
 npm publish --registry https://registry.npmjs.org/ --access public
 ```
 
-> **必须开启 2FA**：npm 现在强制要求发布者账号开启双因素认证，否则会报
+> **2FA 与发布**：npm 强制要求发布者满足以下之一，否则报
 >
 > ```
 > 403 Forbidden - PUT https://registry.npmjs.org/@liukewen%2fopencode-serverchan
 > Two-factor authentication or granular access token with bypass 2fa enabled is required to publish packages.
 > ```
 >
-> **注意**：npm 网页版的 2FA 设置现在只提供 **Security key**（WebAuthn/Windows Hello），没有 Authenticator app 选项。但 CLI 里仍可开 TOTP，用这条命令：
+> - 账号开启 2FA，且发布时能提供 OTP
+> - 或使用勾选了 **Bypass 2FA** 的 Granular Access Token
 >
-> ```sh
-> npm profile enable-2fa auth-and-writes --registry https://registry.npmjs.org/
-> ```
+> **踩坑记录（已验证）**：npm 网页版的 2FA 现在只提供 **Security key**（WebAuthn / Windows Hello / 指纹 / PIN），没有 Authenticator app 选项。Security key 虽然能完成网页登录，但 `npm publish` 不会弹出浏览器授权，而是直接 403——因为 CLI 只在收到 `EOTP + authUrl` 时才走网页认证，而 registry 对发布返回的是 `E403`。所以 **Security key 模式无法在 CLI 发布**。
 >
-> 流程：输入 npm 密码 → 终端打印二维码和一段 `Or enter code: <secret>` → 在验证器 App 里扫码或手动输入 secret → 输入生成的 6 位码 → **保存终端最后打印的恢复码**。
+> ### 方案 A：Granular Token（最快，推荐先用这个）
 >
-> 验证：
->
-> ```sh
-> npm profile get --registry https://registry.npmjs.org/
-> ```
->
-> 应显示 `two-factor auth  auth-and-writes`。之后发布时终端会提示输入 6 位 OTP：
->
-> ```sh
-> npm publish --registry https://registry.npmjs.org/ --access public --otp=123456
-> ```
->
-> **如果 `enable-2fa` 报错**：去网页用 Windows Hello 配置 Security key，然后创建 **Granular Access Token**（Access Tokens → Generate New Token → Read and write + 勾选 **Bypass two-factor authentication**），写入 `~/.npmrc` 后发布：
+> 1. https://www.npmjs.com/settings/liukewen/tokens → **Generate New Token** → **Granular Access Token**
+> 2. Permissions 选 **Read and write**
+> 3. 勾选 **Bypass two-factor authentication (2FA)**
+> 4. 设置过期时间（例如 30 天），生成并复制 `npm_...` 开头的 token（只显示一次）
+> 5. 写入用户级 npmrc（不要写进项目目录，避免被提交）：
 >
 > ```sh
 > npm config set //registry.npmjs.org/:_authToken=<token> --location=user
 > ```
 >
-> 非交互环境（CI）只能用 bypass 2FA 的 token；注意 npm 计划 2027 年 1 月取消 token 直接发布。
+> 之后 `npm publish` 不再需要 OTP。token 等同密码，用完可在同一页面 revoke。
+>
+> ### 方案 B：改用 TOTP（长期更顺手）
+>
+> 1. 网页上 **Disable 2FA**（需要 Security key 确认）
+> 2. 命令行开启 TOTP：
+>
+> ```sh
+> npm profile enable-2fa auth-and-writes --registry https://registry.npmjs.org/
+> ```
+>
+> 输入密码 → 终端打印二维码和 `Or enter code: <secret>` → 用验证器 App 扫码或手动输入 secret → 输入 6 位码 → 保存恢复码
+> 3. 发布时输入 OTP：
+>
+> ```sh
+> npm publish --registry https://registry.npmjs.org/ --access public --otp=123456
+> ```
+>
+> 注意 npm 计划 2027 年 1 月取消 bypass token 直接发布，届时 TOTP 或 trusted publishing 会成为必需。
 
 发布前检查包内容：
 

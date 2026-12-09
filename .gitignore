@@ -4,3 +4,4 @@ node_modules/
 serverchan.json
 .DS_Store
 coverage/
+.npmrc
