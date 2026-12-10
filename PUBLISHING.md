@@ -26,7 +26,7 @@
 > GitHub 新仓库可能使用 SHA-256 对象格式，而 `git init` 默认仍是 SHA-1；两种格式不能互相 push，会报 `the receiving end does not support this repository's hash algorithm`。这个仓库按 SHA-256 初始化。以后新建仓库请先 clone 空仓库，或显式使用 `git init --object-format=sha256`。
 
 ```sh
-cd C:\Users\kewen\Documents\OpenCode\workspace\opencode-serverchan
+cd <你的项目路径>\opencode-serverchan
 git init --object-format=sha256
 git add .
 git commit -m "Initial release"
@@ -156,6 +156,6 @@ opencode plugin add @liukewen/opencode-serverchan
 
 再跑一轮 OpenCode，确认微信收到标题、请求和回复。配置文件仍然是：
 
-`C:\Users\kewen\.config\opencode\serverchan.json`
+`%USERPROFILE%\.config\opencode\serverchan.json`
 
 不要把 SendKey 写进仓库或 npm 包。
