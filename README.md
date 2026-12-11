@@ -127,6 +127,10 @@ Server酱 Max 的 Key **区分大小写**，请原样粘贴，不要改大小写
 3. 看 OpenCode 日志里有没有 `[serverchan]` 开头的错误。
 4. 检查 SendKey 前缀：Max 是 `scx-`，SC3 是 `sctp`，Turbo 是 `SCT`。
 
+**代理环境下收不到（Clash 等）**
+
+OpenCode 服务端（Bun）的 `fetch` 会遵守 `HTTP_PROXY` / `HTTPS_PROXY`。若本地代理重置了到 `*.ft07.com` 的 TLS 连接（Clash 常见，日志里是 `ECONNRESET`，但桌面端看不到这条日志），推送会全部失败。插件在 `fetch` 网络失败时会自动改用 `node:http(s)` 直连重试一次；也可以把 `ft07.com` 加入 `NO_PROXY` 后重启 OpenCode。
+
 **401 / invalid_key**
 
 Key 格式不对、已删除，或 Max 的 Key 与 `<uid>` 域名不匹配。重新复制完整 Key。

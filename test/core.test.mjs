@@ -97,6 +97,43 @@ await core.sendServerChan("SCTtest", "Turbo 测试", "正文", {
   timeoutMs: 3000,
 })
 check("legacy body", lastRequest.body, { title: "Turbo 测试", desp: "正文" })
+
+// Network-layer fetch failure (e.g. Bun fetch honoring a proxy env var that
+// resets the TLS handshake) retries once directly via node:http(s), which
+// ignores proxy env vars. The fake server above is still reachable directly.
+const realFetch = globalThis.fetch
+globalThis.fetch = async () => {
+  throw new TypeError("fetch failed: ECONNRESET")
+}
+try {
+  await core.sendServerChan("scx-456-abc-def", "直连兜底", "正文", {
+    endpoint: `http://127.0.0.1:${port}/v1/send`,
+    authorization: "Bearer scx-456-abc-def",
+    timeoutMs: 3000,
+  })
+  check("direct fallback body", lastRequest.body, { title: "直连兜底", desp: "正文" })
+  check("direct fallback auth header", lastRequest.headers.authorization, "Bearer scx-456-abc-def")
+} catch (error) {
+  check("direct fallback body", String(error), "no error")
+}
+
+// When the direct retry also fails, the error reports both failures, redacted.
+globalThis.fetch = async () => {
+  throw new TypeError("fetch failed: https://sctapi.ftqq.com/SCTSECRET.send ECONNRESET")
+}
+let fallbackError = ""
+try {
+  await core.sendServerChan("SCTSECRET", "t", "d", {
+    endpoint: "http://127.0.0.1:1/x.send",
+    timeoutMs: 2000,
+  })
+} catch (error) {
+  fallbackError = String(error)
+} finally {
+  globalThis.fetch = realFetch
+}
+check("fallback failure mentions direct retry", fallbackError.includes("direct retry failed"), true)
+check("fallback failure redacts key", fallbackError.includes("SCTSECRET"), false)
 server.close()
 
 // Error redaction + Retry-After

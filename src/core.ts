@@ -2,8 +2,10 @@
 // Kept free of OpenCode imports so it can be tested on its own with Node/Bun.
 
 import { readFile } from "node:fs/promises"
+import { request as httpRequest } from "node:http"
 import { homedir } from "node:os"
 import { join } from "node:path"
+import { request as httpsRequest } from "node:https"
 
 export interface Config {
   sendkey?: string
@@ -182,19 +184,27 @@ export async function sendServerChan(
   if (route.authorization) headers.Authorization = route.authorization
 
   const timeoutMs = positive(options.timeoutMs, 8000)
-  let response: Response
+  const body = JSON.stringify({ title, desp })
+  let result: PostResult
   try {
-    response = await fetch(route.endpoint, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({ title, desp }),
-      signal: AbortSignal.timeout(timeoutMs),
-    })
+    result = await fetchPost(route.endpoint, headers, body, timeoutMs)
   } catch (error) {
-    throw new Error(redact(errorMessage(error), sendKey))
+    // Bun's fetch honors HTTP_PROXY/HTTPS_PROXY; a local proxy that resets the
+    // TLS handshake to ft07.com (e.g. Clash) then fails every push while Node
+    // fetch (which ignores proxy env vars) works. node:http(s) never uses a
+    // proxy from the environment, so retry once directly. Only network
+    // failures retry: an HTTP response means the server was reached, and
+    // resending could double-push.
+    try {
+      result = await directPost(route.endpoint, headers, body, timeoutMs)
+    } catch (directError) {
+      throw new Error(
+        redact(`${errorMessage(error)}; direct retry failed: ${errorMessage(directError)}`, sendKey),
+      )
+    }
   }
 
-  const text = await response.text().catch(() => "")
+  const text = result.text
   let json: any
   try {
     json = JSON.parse(text)
@@ -205,15 +215,80 @@ export async function sendServerChan(
   const code = json?.code ?? json?.errno
   // Max's /v1/send returns { pushid, message_id }; SCT/SC3 return code === 0.
   const accepted =
-    response.ok &&
-    (String(code) === "0" || json?.pushid !== undefined || json?.message_id !== undefined)
+    result.ok && (String(code) === "0" || json?.pushid !== undefined || json?.message_id !== undefined)
 
   if (!accepted) {
-    const reason = describeFailure(json, text, response)
-    const retryAfter = response.headers.get("retry-after")
-    const suffix = retryAfter ? ` (retry after ${retryAfter}s)` : ""
+    const reason = describeFailure(json, text, result.status)
+    const suffix = result.retryAfter ? ` (retry after ${result.retryAfter}s)` : ""
     throw new Error(redact(`ServerChan rejected: ${reason}${suffix}`, sendKey))
   }
+}
+
+interface PostResult {
+  status: number
+  ok: boolean
+  text: string
+  retryAfter: string | null
+}
+
+async function fetchPost(
+  endpoint: string,
+  headers: Record<string, string>,
+  body: string,
+  timeoutMs: number,
+): Promise<PostResult> {
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers,
+    body,
+    signal: AbortSignal.timeout(timeoutMs),
+  })
+  return {
+    status: response.status,
+    ok: response.ok,
+    text: await response.text().catch(() => ""),
+    retryAfter: response.headers.get("retry-after"),
+  }
+}
+
+/** POST via node:http(s), which never consults proxy environment variables. */
+function directPost(
+  endpoint: string,
+  headers: Record<string, string>,
+  body: string,
+  timeoutMs: number,
+): Promise<PostResult> {
+  return new Promise((resolve, reject) => {
+    let url: URL
+    try {
+      url = new URL(endpoint)
+    } catch (error) {
+      reject(error)
+      return
+    }
+    const requester = url.protocol === "http:" ? httpRequest : httpsRequest
+    const req = requester(url, { method: "POST", headers, timeout: timeoutMs }, (res) => {
+      const chunks: Buffer[] = []
+      res.on("data", (chunk: Buffer) => chunks.push(chunk))
+      res.on("end", () =>
+        resolve({
+          status: res.statusCode ?? 0,
+          ok: (res.statusCode ?? 0) >= 200 && (res.statusCode ?? 0) < 300,
+          text: Buffer.concat(chunks).toString("utf8"),
+          retryAfter: headerValue(res.headers["retry-after"]),
+        }),
+      )
+      res.on("error", reject)
+    })
+    req.on("timeout", () => req.destroy(new Error(`timed out after ${timeoutMs}ms`)))
+    req.on("error", reject)
+    req.end(body)
+  })
+}
+
+function headerValue(value: string | string[] | undefined): string | null {
+  if (Array.isArray(value)) return value[0] ?? null
+  return value ?? null
 }
 
 export function redact(message: string, sendKey = ""): string {
@@ -231,14 +306,14 @@ export function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
-function describeFailure(json: any, text: string, response: Response): string {
+function describeFailure(json: any, text: string, status: number): string {
   if (json && typeof json === "object") {
     if (typeof json.message === "string" && json.message) return json.message
     if (typeof json.error === "string" && json.error) return json.error
     if (json.error && typeof json.error === "object") return JSON.stringify(json.error).slice(0, 200)
     if (json.code !== undefined) return String(json.code)
   }
-  return text.slice(0, 200) || `HTTP ${response.status}`
+  return text.slice(0, 200) || `HTTP ${status}`
 }
 
 function textOf(message: any): string {
