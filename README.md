@@ -109,9 +109,7 @@ Server酱 Max 的 Key **区分大小写**，请原样粘贴，不要改大小写
 | `maxTitleChars` | `60` | 标题最大字符数；Max 标题上限 100 字 |
 | `quietSeconds` | `30` | 同一会话两次推送的最小间隔 |
 
-## 桌面端开关
-
-桌面端会话路径菜单里有一项“切换 Server酱 通知”，点击会把 `serverchan.json` 的 `enabled` 取反并弹出提示，SendKey 等其它字段不变。扩展页里插件旁的开关只控制这部分桌面界面（重新加载 GUI），关掉它推送照样会发；要彻底停掉推送，请把 `enabled` 设为 `false`，或在全局 `opencode.json` 的 `plugins` 里加上 `"~@liukewen/opencode-serverchan"`。
+要彻底停掉推送，把 `enabled` 设为 `false`，或在全局 `opencode.json` 的 `plugins` 里加上 `"~@liukewen/opencode-serverchan"`。
 
 ## 隐私与限制
 
