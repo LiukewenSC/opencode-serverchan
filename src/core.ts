@@ -17,12 +17,16 @@ export interface Config {
   maxReplyChars?: number
   maxTitleChars?: number
   quietSeconds?: number
+  /** Tags for ServerChan Max/SC3 grouping; entries may use {{agent}}, {{project}}, {{title}}. */
+  tags?: string[] | string
 }
 
 export interface SessionLike {
   title?: string
   agent?: string
   parentID?: string
+  /** Project directory basename, for the {{project}} tag placeholder. */
+  project?: string
 }
 
 export function configPath(env: NodeJS.ProcessEnv = process.env, home = homedir()): string {
@@ -131,6 +135,34 @@ export function buildNotification(
   return { title, desp: parts.join("\n\n") }
 }
 
+/**
+ * Resolve configured tags against this session: {{agent}}, {{project}} and
+ * {{title}} are substituted, unknown placeholders stay literal. ServerChan
+ * Max keeps at most 10 tags of 32 chars; mirror that here so the payload
+ * never carries entries the server would silently drop or merge.
+ */
+export function buildTags(config: Config, session: SessionLike): string[] | undefined {
+  const raw =
+    typeof config.tags === "string" ? config.tags.split("|") : Array.isArray(config.tags) ? config.tags : []
+  const values: Record<string, string> = {
+    agent: oneLine(typeof session.agent === "string" ? session.agent : "", 32),
+    project: oneLine(typeof session.project === "string" ? session.project : "", 32),
+    title: oneLine(typeof session.title === "string" ? session.title : "", 32),
+  }
+  const tags: string[] = []
+  for (const entry of raw) {
+    if (typeof entry !== "string") continue
+    const replaced = entry.replace(
+      /\{\{\s*(\w+)\s*\}\}/gu,
+      (match: string, key: string) => values[key] ?? match,
+    )
+    const tag = oneLine(replaced, 32)
+    if (tag && !tags.includes(tag)) tags.push(tag)
+    if (tags.length >= 10) break
+  }
+  return tags.length > 0 ? tags : undefined
+}
+
 /** Pull the newest user request and assistant text from V2 or V1 message shapes. */
 export function extractLastTexts(messages: readonly unknown[]): { request?: string; reply?: string } {
   let request: string | undefined
@@ -165,6 +197,8 @@ export interface SendOptions {
   /** Test override for the Authorization header. */
   authorization?: string
   timeoutMs?: number
+  /** ServerChan Max/SC3 grouping tags; omitted from the body when empty. */
+  tags?: string[]
 }
 
 export async function sendServerChan(
@@ -184,7 +218,7 @@ export async function sendServerChan(
   if (route.authorization) headers.Authorization = route.authorization
 
   const timeoutMs = positive(options.timeoutMs, 8000)
-  const body = JSON.stringify({ title, desp })
+  const body = JSON.stringify({ title, desp, ...(options.tags?.length ? { tags: options.tags } : {}) })
   let result: PostResult
   try {
     result = await fetchPost(route.endpoint, headers, body, timeoutMs)

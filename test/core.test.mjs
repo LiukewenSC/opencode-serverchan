@@ -42,6 +42,26 @@ const built = core.buildNotification(
 )
 check("title", built.title, "✅ 修复登录页样式")
 
+// Tags: static entries pass through, placeholders resolve per session.
+check("tags static", core.buildTags({ tags: ["opencode", "dev"] }, {}), ["opencode", "dev"])
+check(
+  "tags dynamic",
+  core.buildTags({ tags: ["{{agent}}", "{{project}}", "opencode"] }, { agent: "build", project: "my-proj" }),
+  ["build", "my-proj", "opencode"],
+)
+check("tags pipe string", core.buildTags({ tags: "a|{{agent}}" }, { agent: "plan" }), ["a", "plan"])
+check("tags title placeholder", core.buildTags({ tags: ["{{title}}"] }, { title: "修复登录页" }), ["修复登录页"])
+check("tags dedupe and empty", core.buildTags({ tags: ["x", "x", "{{agent}}", "", "  "] }, { agent: "x" }), ["x"])
+check(
+  "tags cap at 10",
+  core.buildTags({ tags: Array.from({ length: 12 }, (_, i) => "t" + i) }, {}).length,
+  10,
+)
+check("tags truncate 32", core.buildTags({ tags: ["y".repeat(40)] }, {})[0].length, 32)
+check("tags unknown placeholder kept", core.buildTags({ tags: ["{{foo}}"] }, {}), ["{{foo}}"])
+check("tags unconfigured", core.buildTags({}, { agent: "build" }), undefined)
+check("tags empty after resolve", core.buildTags({ tags: ["{{project}}"] }, {}), undefined)
+
 // V2 messages
 check(
   "v2 extraction",
@@ -97,6 +117,15 @@ await core.sendServerChan("SCTtest", "Turbo 测试", "正文", {
   timeoutMs: 3000,
 })
 check("legacy body", lastRequest.body, { title: "Turbo 测试", desp: "正文" })
+
+// Tags ride along in the JSON body when configured.
+await core.sendServerChan("scx-456-abc-def", "打标签", "正文", {
+  endpoint: `http://127.0.0.1:${port}/v1/send`,
+  authorization: "Bearer scx-456-abc-def",
+  tags: ["opencode", "build"],
+  timeoutMs: 3000,
+})
+check("tags in body", lastRequest.body, { title: "打标签", desp: "正文", tags: ["opencode", "build"] })
 
 // Network-layer fetch failure (e.g. Bun fetch honoring a proxy env var that
 // resets the TLS handshake) retries once directly via node:http(s), which

@@ -6,10 +6,13 @@
 // On a finished turn it pushes the session title, the latest user request, and the assistant's
 // final text. SendKey, request, and reply are never logged; errors are redacted.
 
+import { basename } from "node:path"
+
 import { Plugin } from "@opencode/plugin"
 
 import {
   buildNotification,
+  buildTags,
   errorMessage,
   extractLastTexts,
   readConfig,
@@ -45,6 +48,9 @@ export default Plugin.define({
     // One line at startup makes a failed plugin load visible in the server log.
     console.log("[serverchan] loaded")
 
+    const projectDir = String(context.location?.project?.directory ?? context.location?.directory ?? "")
+    const project = projectDir ? basename(projectDir) : undefined
+
     const hook = await context.session.hook("experimental.idle", async (input: any) => {
       try {
         const sessionID = String(input?.sessionID ?? "")
@@ -77,10 +83,12 @@ export default Plugin.define({
         const { request, reply } = extractLastTexts(messages)
         const payload = buildNotification(config, { title: session.title, agent: session.agent }, request, reply)
 
+        const tags = buildTags(config, { title: session.title, agent: session.agent, project })
+
         // Claim before the await so two OpenCode windows cannot push the same turn twice.
         machine.sent.set(sessionID, now)
         try {
-          await sendServerChan(sendkey, payload.title, payload.desp)
+          await sendServerChan(sendkey, payload.title, payload.desp, { tags })
         } catch (error) {
           // A failed delivery must not silence the session's next real turn.
           machine.sent.delete(sessionID)

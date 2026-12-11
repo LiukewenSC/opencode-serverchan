@@ -40,7 +40,8 @@ opencode plugin add @liukewen/opencode-serverchan
   "maxRequestChars": 300,
   "maxReplyChars": 2000,
   "maxTitleChars": 60,
-  "quietSeconds": 30
+  "quietSeconds": 30,
+  "tags": ["opencode", "{{agent}}", "{{project}}"]
 }
 ```
 
@@ -108,6 +109,7 @@ Server酱 Max 的 Key **区分大小写**，请原样粘贴，不要改大小写
 | `maxReplyChars` | `2000` | 回复正文最大字符数；Max 正文上限 32 KB |
 | `maxTitleChars` | `60` | 标题最大字符数；Max 标题上限 100 字 |
 | `quietSeconds` | `30` | 同一会话两次推送的最小间隔 |
+| `tags` | 无 | 消息分组标签（Max/SC3）；字符串数组或 `|` 分隔字符串，条目里的 `{{agent}}`、`{{project}}`、`{{title}}` 会按当前会话替换，最多 10 个、单个最多 32 字 |
 
 要彻底停掉推送，把 `enabled` 设为 `false`，或在全局 `opencode.json` 的 `plugins` 里加上 `"~@liukewen/opencode-serverchan"`。
 
