@@ -40,7 +40,7 @@ function quietMs(config: Config): number {
 }
 
 export default Plugin.define({
-  id: "serverchan",
+  id: "@liukewen/opencode-serverchan",
   async setup(context: any) {
     // One line at startup makes a failed plugin load visible in the server log.
     console.log("[serverchan] loaded")

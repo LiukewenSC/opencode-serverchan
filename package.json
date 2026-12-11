@@ -1,6 +1,6 @@
 {
   "name": "@liukewen/opencode-serverchan",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "ServerChan (Server酱) notifications for OpenCode V2: push the session title, latest request, and final reply to WeChat when a turn finishes. Supports ServerChan Max (scx-), ServerChan³ (sctp), and Turbo (SCT).",
   "type": "module",
   "exports": {
